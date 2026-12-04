@@ -66,15 +66,16 @@ public sealed class PosServiceTests : IDisposable
 
         var p1 = PosCartLogic.CalculateTieredLinePricing(product, 5);
         Assert.Equal(17500, p1.LineTotalCents);
-        Assert.Equal(0, p1.AppliedPackCount);
+        Assert.Equal(0, p1.PacksCount);
 
         var p2 = PosCartLogic.CalculateTieredLinePricing(product, 6);
         Assert.Equal(20000, p2.LineTotalCents);
-        Assert.Equal(1, p2.AppliedPackCount);
+        Assert.Equal(1, p2.PacksCount);
 
         var p3 = PosCartLogic.CalculateTieredLinePricing(product, 8);
         Assert.Equal(27000, p3.LineTotalCents); // 200 + 2 * 35 = 270 DA
-        Assert.Equal(1, p3.AppliedPackCount);
+        Assert.Equal(1, p3.PacksCount);
+        Assert.Equal(2, p3.RemainderUnits);
     }
 
     [Fact]
