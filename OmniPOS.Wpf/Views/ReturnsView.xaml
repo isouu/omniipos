@@ -1,0 +1,106 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.ReturnsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Create Return -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanCreate, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetNewReturn}" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
+
+                <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" FontSize="12" Margin="0,0,0,4" />
+                    <ComboBox Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" Margin="0,0,0,8">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding ., Converter={StaticResource LocalNameConv}}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource AppTextBoxStyle}" Text="{Binding QtyInput, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox Grid.Column="2" Style="{StaticResource AppComboBoxStyle}" SelectedValue="{Binding Condition}" SelectedValuePath="Tag">
+                            <ComboBoxItem Tag="sellable" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetSellable}" />
+                            <ComboBoxItem Tag="damaged" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetDamaged}" />
+                        </ComboBox>
+                        <Button Grid.Column="4" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetAddItem}" Command="{Binding AddLineCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+
+                <DataGrid Grid.Row="2" ItemsSource="{Binding DraftItems}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" Binding="{Binding DisplayName}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding Qty, Converter={StaticResource QtyConv}}" Width="65" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetCondition}" Binding="{Binding ConditionLabel}" Width="145" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding LineTotalCents, Converter={StaticResource DzdConv}}" Width="95" />
+                        <DataGridTemplateColumn Width="42">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="✕" Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Style="{StaticResource DangerButtonStyle}" Padding="6,2" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Grid.Row="3" Margin="0,12,0,0">
+                    <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" ToolTip="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Notes}" />
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetRefundTotal}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding DraftTotalCents, Converter={StaticResource DzdConv}}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetSubmitReturn}" Command="{Binding SubmitReturnCommand}" Style="{StaticResource DangerButtonStyle}" Padding="14,10" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right: Return History -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetHistory}" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
+                <DataGrid Grid.Row="1" ItemsSource="{Binding ReturnHistory}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding ReturnNumber}" Width="140" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" Binding="{Binding UserNameSnapshot}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding TotalCents, Converter={StaticResource DzdConv}}" Width="110" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding CreatedAt, Converter={StaticResource DateConv}}" Width="125" />
+                        <DataGridTemplateColumn Width="78">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PrintBtn}"
+                                            Command="{Binding DataContext.PrintReturnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Style="{StaticResource OutlineButtonStyle}" Padding="8,3" FontSize="11.5" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

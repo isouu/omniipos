@@ -1,0 +1,319 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filter Bar -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBox Width="112" Style="{StaticResource AppTextBoxStyle}" Text="{Binding StartDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                    <TextBlock Text="→" VerticalAlignment="Center" Margin="2,0,6,0" />
+                    <TextBox Width="112" Style="{StaticResource AppTextBoxStyle}" Text="{Binding EndDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                    <ComboBox Width="170" Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding CategoryOptions}"
+                              SelectedValue="{Binding SelectedCategoryId}" SelectedValuePath="Id" DisplayMemberPath="Label" Margin="0,0,8,0" />
+                    <ComboBox Width="170" Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding SupplierOptions}"
+                              SelectedValue="{Binding SelectedSupplierId}" SelectedValuePath="Id" DisplayMemberPath="Label" Margin="0,0,8,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashApplyRange}" Command="{Binding ApplyFilterCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepClearFilters}" Command="{Binding ClearFiltersCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                </WrapPanel>
+
+                <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExportExcel}"
+                        Command="{Binding ExportExcelCommand}" Visibility="{Binding CanExport, Converter={StaticResource BoolToVis}}"
+                        Style="{StaticResource SuccessButtonStyle}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Summary Strip -->
+        <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,12">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashNetSales}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Summary.NetSalesCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepMargin}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Summary.GrossProfitCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashPurchaseCost}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Summary.TotalPurchaseCostCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashTotalExpenses}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Summary.TotalExpensesCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepTotalDebt}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding TotalSupplierDebtCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- 7 Report Tabs -->
+        <TabControl Grid.Row="2" SelectedIndex="{Binding ActiveTab}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+            <!-- Tab 0: Sales Report -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSalesReport}">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding SalesByProduct}" Style="{StaticResource AppDataGridStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" Binding="{Binding ., Converter={StaticResource LocalNameConv}}" Width="*" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding UnitsSold, Converter={StaticResource QtyConv}}" Width="85" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding RevenueCents, Converter={StaticResource DzdConv}}" Width="125" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0">
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepByCategory}" FontWeight="Bold" Margin="0,0,0,6" />
+                            <DataGrid ItemsSource="{Binding SalesByCategory}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCategory}" Binding="{Binding ., Converter={StaticResource LocalNameConv}}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding UnitsSold, Converter={StaticResource QtyConv}}" Width="65" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding RevenueCents, Converter={StaticResource DzdConv}}" Width="110" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                        <DockPanel Grid.Row="2">
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepByCashier}" FontWeight="Bold" Margin="0,0,0,6" />
+                            <DataGrid ItemsSource="{Binding SalesByCashier}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" Binding="{Binding CashierName}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepInvoicesCount}" Binding="{Binding InvoiceCount}" Width="75" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding RevenueCents, Converter={StaticResource DzdConv}}" Width="110" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 1: Profit Report -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepProfitReport}">
+                <DataGrid ItemsSource="{Binding SalesByProduct}" Style="{StaticResource AppDataGridStyle}" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" Binding="{Binding ., Converter={StaticResource LocalNameConv}}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding UnitsSold, Converter={StaticResource QtyConv}}" Width="85" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding RevenueCents, Converter={StaticResource DzdConv}}" Width="125" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepCogs}" Binding="{Binding CogsCents, Converter={StaticResource DzdConv}}" Width="125" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepMargin}" Binding="{Binding ProfitCents, Converter={StaticResource DzdConv}}" Width="125" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Tab 2: Inventory Report -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepInventoryReport}">
+                <DataGrid ItemsSource="{Binding InventoryValuation}" Style="{StaticResource AppDataGridStyle}" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" Binding="{Binding ., Converter={StaticResource LocalNameConv}}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCurrentStock}" Binding="{Binding StockQty, Converter={StaticResource QtyConv}}" Width="85" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RetDamaged}" Binding="{Binding DamagedQty, Converter={StaticResource QtyConv}}" Width="85" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPurchasePrice}" Binding="{Binding PurchasePriceCents, Converter={StaticResource DzdConv}}" Width="115" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.InvValuationCost}" Binding="{Binding CostValueCents, Converter={StaticResource DzdConv}}" Width="130" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.InvValuationRetail}" Binding="{Binding RetailValueCents, Converter={StaticResource DzdConv}}" Width="130" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Tab 3: Purchases & Supplier Balances & Payments -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepPurchaseReport}">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding PurchasesReport}" Style="{StaticResource AppDataGridStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding InvoiceNumber}" Width="130" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurSupplier}" Binding="{Binding SupplierName}" Width="*" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding TotalCents, Converter={StaticResource DzdConv}}" Width="110" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurPaidAmount}" Binding="{Binding PaidCents, Converter={StaticResource DzdConv}}" Width="110" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurRemainingDebt}" Binding="{Binding RemainingCents, Converter={StaticResource DzdConv}}" Width="110" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Status}" Binding="{Binding Status, Converter={StaticResource PurStatusConv}}" Width="90" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding InvoiceDate}" Width="95" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0">
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSupplierBalances}" FontWeight="Bold" Margin="0,0,0,6" />
+                            <DataGrid ItemsSource="{Binding SupplierBalances}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurSupplier}" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurRemainingDebt}" Binding="{Binding CurrentBalanceCents, Converter={StaticResource DzdConv}}" Width="125" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                        <DockPanel Grid.Row="2">
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSupplierPayments}" FontWeight="Bold" Margin="0,0,0,6" />
+                            <DataGrid ItemsSource="{Binding SupplierPaymentsReport}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PurSupplier}" Binding="{Binding SupplierName}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpAmount}" Binding="{Binding AmountCents, Converter={StaticResource DzdConv}}" Width="110" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding PaymentDate}" Width="95" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 4: Expenses Report & By Category -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepExpensesReport}">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding ExpensesReport}" Style="{StaticResource AppDataGridStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding ExpenseDate}" Width="100" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategory}" Binding="{Binding Category, Converter={StaticResource ExpCatConv}}" Width="135" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpDescription}" Binding="{Binding Description}" Width="*" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpAmount}" Binding="{Binding AmountCents, Converter={StaticResource DzdConv}}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepByCategory}" FontWeight="Bold" Margin="0,0,0,6" />
+                        <DataGrid ItemsSource="{Binding ExpensesByCategory}" Style="{StaticResource AppDataGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategory}" Binding="{Binding Category, Converter={StaticResource ExpCatConv}}" Width="*" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepExpenseCount}" Binding="{Binding ExpenseCount}" Width="75" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding TotalCents, Converter={StaticResource DzdConv}}" Width="115" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 5: Cash Register Reconciliation Report -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepCashReport}">
+                <DataGrid ItemsSource="{Binding CashSessions}" Style="{StaticResource AppDataGridStyle}" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="48" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" Binding="{Binding UserNameSnapshot}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashOpeningCash}" Binding="{Binding OpeningCashCents, Converter={StaticResource DzdConv}}" Width="110" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashSales}" Binding="{Binding CashSalesCents, Converter={StaticResource DzdConv}}" Width="110" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashReturns}" Binding="{Binding CashReturnsCents, Converter={StaticResource DzdConv}}" Width="105" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashExpenses}" Binding="{Binding CashExpensesCents, Converter={StaticResource DzdConv}}" Width="105" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashSupplierPayments}" Binding="{Binding SupplierPaymentsCents, Converter={StaticResource DzdConv}}" Width="115" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashExpectedCash}" Binding="{Binding ExpectedCashCents, Converter={StaticResource DzdConv}}" Width="115" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashActualCash}" Binding="{Binding ActualCashCents, Converter={StaticResource DzdConv}}" Width="110" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashDifference}" Binding="{Binding DifferenceCents, Converter={StaticResource DzdConv}}" Width="95" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Tab 6: Detailed Cash Sessions Report -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSessionsReport}">
+                <DataGrid ItemsSource="{Binding CashSessions}" Style="{StaticResource AppDataGridStyle}" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="48" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" Binding="{Binding UserNameSnapshot}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashOpenedAt}" Binding="{Binding OpenedAt, Converter={StaticResource DateConv}}" Width="130" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepInvoicesCount}" Binding="{Binding SalesCount}" Width="75" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashNetSales}" Binding="{Binding NetSalesCents, Converter={StaticResource DzdConv}}" Width="115" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepMargin}" Binding="{Binding GrossProfitCents, Converter={StaticResource DzdConv}}" Width="115" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashDifference}" Binding="{Binding DifferenceCents, Converter={StaticResource DzdConv}}" Width="95" />
+                        <DataGridTemplateColumn Width="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSessionDetails}"
+                                            Command="{Binding DataContext.OpenSessionDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Style="{StaticResource OutlineButtonStyle}" Padding="8,3" FontSize="11.5" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Session Details Modal -->
+        <Border Grid.RowSpan="3" Visibility="{Binding IsSessionModalOpen, Converter={StaticResource BoolToVis}}" Background="#99000000" Panel.ZIndex="45">
+            <Border Style="{StaticResource CardBorderStyle}" Width="520" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,14" LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSessionDetailsTitle}" FontSize="17" FontWeight="Bold" />
+                        <Button DockPanel.Dock="Right" Content="✕" Command="{Binding CloseSessionDetailsCommand}" Style="{StaticResource OutlineButtonStyle}" Padding="8,2" />
+                    </DockPanel>
+
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.UserNameSnapshot}" FontWeight="Bold" FontSize="13.5" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepSessionStatus}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.Status}" FontWeight="Bold" FontSize="13.5" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashOpenedAt}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.OpenedAt, Converter={StaticResource DateConv}}" FontSize="13" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashClosedAt}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.ClosedAt, Converter={StaticResource DateConv}}" FontSize="13" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashOpeningCash}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.OpeningCashCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashSales}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.CashSalesCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashReturns}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.CashReturnsCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashExpenses}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.CashExpensesCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CashExpectedCash}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.ExpectedCashCents, Converter={StaticResource DzdConv}}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RepMargin}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedSession.GrossProfitCents, Converter={StaticResource DzdConv}}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CloseBtn}" Command="{Binding CloseSessionDetailsCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Padding="18,8" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

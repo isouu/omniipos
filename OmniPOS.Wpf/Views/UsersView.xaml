@@ -1,0 +1,128 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <TabControl Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+            <!-- Tab 1: Users & Security Audit Log -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.NavUsers}">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Users -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanManageUsers, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.NavUsers}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrNewUser}"
+                                        Command="{Binding OpenNewUserCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                            </DockPanel>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding Users}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Username}" Binding="{Binding Username}" Width="125" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.FullName}" Binding="{Binding FullName}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrRole}" Binding="{Binding Role, Converter={StaticResource RoleConv}}" Width="130" />
+                                    <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Active}" Binding="{Binding IsActive, Mode=OneWay}" Width="65" />
+                                    <DataGridTemplateColumn Width="82">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.EditBtn}"
+                                                        Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" Style="{StaticResource OutlineButtonStyle}" Padding="8,3" FontSize="11.5" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Right: Security Audit Log -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanViewAudit, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrAuditLogs}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="↻" Command="{Binding RefreshCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                            </DockPanel>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding AuditLogs}" Style="{StaticResource AppDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Username}" Binding="{Binding UsernameSnapshot}" Width="105" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrAction}" Binding="{Binding Action}" Width="*" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrEntity}" Binding="{Binding EntityType}" Width="95" />
+                                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding CreatedAt, Converter={StaticResource DateConv}}" Width="125" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: RBAC Permissions Matrix -->
+            <TabItem Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrPermissionsMatrix}">
+                <Border Style="{StaticResource CardBorderStyle}" Margin="12">
+                    <DataGrid ItemsSource="{Binding PermissionMatrix}" Style="{StaticResource AppDataGridStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrPermissionKey}" Binding="{Binding PermissionKey}" Width="*" />
+                            <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RoleAdmin}" Binding="{Binding AdminAllowed, Mode=OneWay}" Width="140" />
+                            <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RoleManager}" Binding="{Binding ManagerAllowed, Mode=OneWay}" Width="140" />
+                            <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RoleCashier}" Binding="{Binding CashierAllowed, Mode=OneWay}" Width="140" />
+                            <DataGridCheckBoxColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RoleInventoryManager}" Binding="{Binding InventoryAllowed, Mode=OneWay}" Width="170" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- User Modal -->
+        <Border Visibility="{Binding IsUserModalOpen, Converter={StaticResource BoolToVis}}" Background="#99000000" Panel.ZIndex="40">
+            <Border Style="{StaticResource CardBorderStyle}" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrEditUser}"
+                               Visibility="{Binding IsEditingUser, Converter={StaticResource BoolToVis}}" FontSize="17" FontWeight="Bold" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrNewUser}"
+                               Visibility="{Binding IsEditingUser, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" FontSize="17" FontWeight="Bold" Margin="0,0,0,12" />
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Username}" FontSize="12" Margin="0,0,0,4" />
+                    <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormUsername, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding IsEditingUser, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.FullName}" FontSize="12" Margin="0,0,0,4" />
+                    <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormFullName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrRole}" FontSize="12" Margin="0,0,0,4" />
+                    <ComboBox Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding AvailableRoles}" SelectedItem="{Binding FormRole}" Margin="0,0,0,10">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding ., Converter={StaticResource RoleConv}}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.UsrResetPassword}" FontSize="12" Margin="0,0,0,4" />
+                    <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormPassword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <CheckBox IsChecked="{Binding FormIsActive}" Visibility="{Binding IsEditingUser, Converter={StaticResource BoolToVis}}"
+                              Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Active}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,16" />
+
+                    <UniformGrid Columns="2">
+                        <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CancelBtn}" Command="{Binding CloseUserModalCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                        <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SaveBtn}" Command="{Binding SaveUserCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="6,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,117 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.AuthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             Background="{DynamicResource AppBackgroundBrush}"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Action Bar -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="24,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Border Background="{DynamicResource PrimaryBrush}" CornerRadius="8" Width="36" Height="36" Margin="0,0,12,0">
+                        <TextBlock Text="OP" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StoreTitle}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.InstalledDesktop}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource OutlineButtonStyle}"
+                            Command="{Binding DataContext.ToggleLanguageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Margin="0,0,8,0">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.LanguageLabel}" />
+                    </Button>
+                    <Button Style="{StaticResource OutlineButtonStyle}"
+                            Command="{Binding DataContext.ToggleThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <TextBlock Text="{Binding DataContext.ThemeButtonText, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Center Card -->
+        <Grid Grid.Row="1" Margin="24">
+            <Border Style="{StaticResource CardBorderStyle}" MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetupTitle}"
+                               Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}"
+                               FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetupSubtitle}"
+                               Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}"
+                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,20" />
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.WelcomeBack}"
+                               Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                               FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.WelcomeSub}"
+                               Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" Margin="0,0,0,22" />
+
+                    <!-- Error Banner -->
+                    <Border Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"
+                            Background="{DynamicResource DangerBgBrush}" BorderBrush="{DynamicResource DangerBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="13" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Store Name (Setup only) -->
+                    <StackPanel Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.StoreName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding StoreNameInput, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <!-- Full Name (Setup only) -->
+                    <StackPanel Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.FullName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FullNameInput, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <!-- Username -->
+                    <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Username}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBox x:Name="UsernameBox" Style="{StaticResource AppTextBoxStyle}" Text="{Binding UsernameInput, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnInputKeyDown" />
+                    </StackPanel>
+
+                    <!-- Password -->
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Password}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <PasswordBox x:Name="PasswordBoxControl" Padding="10,7" FontSize="13" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1.5" Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource TextPrimaryBrush}" PasswordChanged="OnPasswordChanged" KeyDown="OnInputKeyDown" />
+                    </StackPanel>
+
+                    <!-- Seed Catalog (Setup only) -->
+                    <CheckBox Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}"
+                              IsChecked="{Binding SeedCatalog}" Margin="0,0,0,18">
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SeedCatalogLabel}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </CheckBox>
+
+                    <!-- Remember + Forgot (Login only) -->
+                    <DockPanel Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Margin="0,0,0,18">
+                        <CheckBox IsChecked="{Binding RememberMe}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.RememberMe}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </CheckBox>
+                        <Button HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Cursor="Hand" Command="{Binding ForgotPasswordCommand}">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ForgotPassword}" FontSize="12.5" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="Underline" />
+                        </Button>
+                    </DockPanel>
+
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SubmitCommand}" Padding="16,11" FontSize="14">
+                        <Grid>
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CreateAdminBtn}"
+                                       Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SignInBtn}"
+                                       Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

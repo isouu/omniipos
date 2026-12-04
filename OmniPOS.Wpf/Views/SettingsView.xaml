@@ -1,0 +1,189 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+            <!-- Settings Cards -->
+            <Grid Visibility="{Binding CanManageSettings, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Store & Receipt Settings -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetStoreSection}" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.StoreName}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding StoreName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetStoreAddress}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding StoreAddress, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetStorePhone}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding StorePhone, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetReceiptSection}" FontSize="15" FontWeight="Bold" Margin="0,4,0,10" />
+                        <UniformGrid Columns="3" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetPaperWidth}" FontSize="11.5" Margin="0,0,0,3" />
+                                <ComboBox Style="{StaticResource AppComboBoxStyle}" SelectedValue="{Binding PaperWidth}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Tag="80mm" Content="80mm" />
+                                    <ComboBoxItem Tag="58mm" Content="58mm" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="3,0">
+                                <TextBlock Text="Prefix (FAC)" FontSize="11.5" Margin="0,0,0,3" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding InvoicePrefix, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Prefix (RET)" FontSize="11.5" Margin="0,0,0,3" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding ReturnPrefix, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetFooterFr}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FooterFr, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetFooterAr}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FooterAr, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Inventory Rules & Save -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetInventorySection}" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+                        <CheckBox IsChecked="{Binding AllowNegativeStock}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetAllowNegativeStock}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetCostingPolicy}" FontSize="12" Margin="0,0,0,3" />
+                        <ComboBox Style="{StaticResource AppComboBoxStyle}" SelectedValue="{Binding CostingPolicy}" SelectedValuePath="Tag" Margin="0,0,0,10">
+                            <ComboBoxItem Tag="last_cost" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetLastCost}" />
+                            <ComboBoxItem Tag="weighted_average" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetWeightedAvg}" />
+                            <ComboBoxItem Tag="keep_existing" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetKeepExisting}" />
+                        </ComboBox>
+
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetExpiryDays}" FontSize="12" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding ExpiryDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                        <CheckBox IsChecked="{Binding AutoBackupEnabled}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetAutoBackup}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,18" />
+
+                        <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SaveBtn}" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButtonStyle}" Padding="16,11" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- SQLite Backups Section -->
+            <Border Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanManageBackup, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetBackupSection}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetImportBackup}" Command="{Binding ImportBackupCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetCreateBackup}" Command="{Binding CreateBackupCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DataGrid ItemsSource="{Binding Backups}" Style="{StaticResource AppDataGridStyle}" MaxHeight="240">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="File" Binding="{Binding Filename}" Width="*" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeBytes}" Width="90" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.InvOperator}" Binding="{Binding CreatedBy}" Width="110" />
+                            <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding CreatedAt, Converter={StaticResource DateConv}}" Width="130" />
+                            <DataGridTemplateColumn Width="175">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetRestoreBtn}"
+                                                    Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" Style="{StaticResource WarningButtonStyle}" Padding="8,3" FontSize="11.5" Margin="0,0,6,0" />
+                                            <Button Content=".db" Command="{Binding DataContext.ExportBackupFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" Style="{StaticResource OutlineButtonStyle}" Padding="8,3" FontSize="11.5" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Software Updates (In-Place Upgrade) -->
+            <Border Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanManageSettings, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetUpdateSection}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceTintBrush}" CornerRadius="6" Padding="10,4">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}">
+                                <Run Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetCurrentVersion, Mode=OneWay}" />
+                                <Run Text=": v" />
+                                <Run Text="{Binding CurrentVersion, Mode=OneWay}" />
+                            </TextBlock>
+                        </Border>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetUpdateDesc}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetUpdateManifestUrl}" FontSize="12" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetCheckUpdatesBtn}"
+                                Command="{Binding CheckForUpdatesCommand}" IsEnabled="{Binding CanRunUpdateActions}"
+                                Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding UpdateManifestUrl, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <Border Visibility="{Binding HasUpdateStatusMessage, Converter={StaticResource BoolToVis}}"
+                            Background="{DynamicResource SurfaceTintBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding UpdateStatusMessage}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding AvailableUpdateNotes}" Visibility="{Binding AvailableUpdateNotes, Converter={StaticResource NullToVis}}"
+                                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <Button Visibility="{Binding HasAvailableUpdate, Converter={StaticResource BoolToVis}}"
+                                    Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetInstallUpdateBtn}"
+                                    Command="{Binding DownloadAndInstallUpdateCommand}" IsEnabled="{Binding CanRunUpdateActions}"
+                                    Style="{StaticResource SuccessButtonStyle}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"
+                            Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetInstallLocalUpdateBtn}"
+                            Command="{Binding InstallLocalUpdateCommand}" IsEnabled="{Binding CanRunUpdateActions}"
+                            Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Admin-Only Data Management -->
+            <Border Style="{StaticResource CardBorderStyle}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" BorderBrush="{DynamicResource DangerBrush}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetDataManagementSection}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetDataManagementAdminOnly}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,14" />
+
+                    <UniformGrid Columns="3">
+                        <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetResetNegativeStock}" FontWeight="Bold" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetResetNegativeStockDesc}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ConfirmBtn}" Command="{Binding ResetNegativeStockCommand}" Style="{StaticResource WarningButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="4,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetResetAllStock}" FontWeight="Bold" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetResetAllStockDesc}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ConfirmBtn}" Command="{Binding ResetAllStockCommand}" Style="{StaticResource WarningButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="8,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetDeleteAllProducts}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SetDeleteAllProductsDesc}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DeleteBtn}" Command="{Binding DeleteAllProductsCommand}" Style="{StaticResource DangerButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

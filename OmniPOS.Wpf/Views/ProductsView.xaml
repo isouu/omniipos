@@ -1,0 +1,273 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Action & Filter Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBox Width="260" Style="{StaticResource AppTextBoxStyle}" Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
+                             ToolTip="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdBarcodeSearchPlaceholder}" />
+                    <CheckBox IsChecked="{Binding FavoritesOnly}" VerticalAlignment="Center" Margin="4,0,8,0"
+                              Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdFavorites}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Button Content="↻" Command="{Binding RefreshCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                </WrapPanel>
+
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCategories}"
+                            Command="{Binding OpenCategoryModalCommand}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdImportCsv}"
+                            Command="{Binding OpenCsvModalCommand}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdExportCsv}"
+                            Command="{Binding ExportCsvCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNewProduct}"
+                            Command="{Binding OpenNewProductCommand}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Products Table -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="8">
+            <DataGrid ItemsSource="{Binding Products}" Style="{StaticResource AppDataGridStyle}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNameFr}" Binding="{Binding NameFr}" Width="*" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNameAr}" Binding="{Binding NameAr}" Width="*" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUnitBarcode}" Binding="{Binding UnitBarcode}" Width="125" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPurchasePrice}" Binding="{Binding PurchasePriceCents, Converter={StaticResource DzdConv}}" Width="105" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdSellingPrice}" Binding="{Binding UnitSellingPriceCents, Converter={StaticResource DzdConv}}" Width="105" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCurrentStock}" Binding="{Binding StockQty, Converter={StaticResource QtyConv}}" Width="75" />
+                    <DataGridTemplateColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Actions}" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding DataContext.CanManage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.EditBtn}"
+                                            Command="{Binding DataContext.EditProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Style="{StaticResource OutlineButtonStyle}" Padding="8,3" FontSize="11.5" Margin="0,0,6,0" />
+                                    <Button Content="✕" Command="{Binding DataContext.DeleteProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Style="{StaticResource DangerButtonStyle}" Padding="8,3" FontSize="11.5" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Pagination -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPrevPage}" Command="{Binding PrevPageCommand}" Style="{StaticResource OutlineButtonStyle}" Padding="10,5" />
+            <TextBlock Text="{Binding PageDisplay}" VerticalAlignment="Center" Margin="14,0" FontWeight="SemiBold" />
+            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNextPage}" Command="{Binding NextPageCommand}" Style="{StaticResource OutlineButtonStyle}" Padding="10,5" />
+        </StackPanel>
+
+        <!-- PRODUCT ADD/EDIT MODAL -->
+        <Border Grid.RowSpan="3" Visibility="{Binding IsProductModalOpen, Converter={StaticResource BoolToVis}}" Background="#99000000" Panel.ZIndex="40">
+            <Border Style="{StaticResource CardBorderStyle}" Width="660" MaxHeight="660" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdEditProduct}"
+                                   Visibility="{Binding IsEditingProduct, Converter={StaticResource BoolToVis}}" FontSize="18" FontWeight="Bold" Margin="0,0,0,14" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNewProduct}"
+                                   Visibility="{Binding IsEditingProduct, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" FontSize="18" FontWeight="Bold" Margin="0,0,0,14" />
+
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNameFr}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormNameFr, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNameAr}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormNameAr, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCategory}" FontSize="12" Margin="0,0,0,4" />
+                                <ComboBox Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedValue="{Binding FormCategoryId}" SelectedValuePath="Id">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding ., Converter={StaticResource LocalNameConv}}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUnitBarcode}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormUnitBarcode, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdAdditionalBarcodes}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormExtraBarcodes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPurchasePrice}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormPurchasePrice, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditPrice}" />
+                            </StackPanel>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdSellingPrice}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormSellingPrice, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditPrice}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <CheckBox IsChecked="{Binding FormHasPack}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdHasPack}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,8" />
+
+                        <UniformGrid Columns="3" Visibility="{Binding FormHasPack, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPackBarcode}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormPackBarcode, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="3,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUnitsPerPack}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormUnitsPerPack, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdPackSellingPrice}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormPackPrice, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditPrice}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdMinStock}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormMinStock, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="3,0" Visibility="{Binding IsEditingProduct, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdInitialStock}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormInitialStock, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdExpirationDate}" FontSize="12" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding FormExpirationDate, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <WrapPanel Margin="0,4,0,16">
+                            <CheckBox IsChecked="{Binding FormAllowDecimal}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdAllowDecimal}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" />
+                            <CheckBox IsChecked="{Binding FormIsFavorite}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdAddToFavorites}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" />
+                            <CheckBox IsChecked="{Binding FormIsActive}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Active}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </WrapPanel>
+
+                        <UniformGrid Columns="2">
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CancelBtn}" Command="{Binding CloseProductModalCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SaveBtn}" Command="{Binding SaveProductCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="6,0,0,0" />
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+
+        <!-- CATEGORIES MODAL -->
+        <Border Grid.RowSpan="3" Visibility="{Binding IsCategoryModalOpen, Converter={StaticResource BoolToVis}}" Background="#99000000" Panel.ZIndex="40">
+            <Border Style="{StaticResource CardBorderStyle}" Width="460" MaxHeight="520" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCategories}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" />
+                    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding NewCatFr, UpdateSourceTrigger=PropertyChanged}" ToolTip="FR" Margin="0,0,6,0" />
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding NewCatAr, UpdateSourceTrigger=PropertyChanged}" ToolTip="AR" Margin="0,0,6,0" />
+                        <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.AddBtn}" Command="{Binding CreateCategoryCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                    </UniformGrid>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding Categories}" Style="{StaticResource AppDataGridStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="FR" Binding="{Binding NameFr}" Width="*" />
+                            <DataGridTextColumn Header="AR" Binding="{Binding NameAr}" Width="*" />
+                            <DataGridTemplateColumn Width="52">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="✕" Command="{Binding DataContext.DeleteCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" Style="{StaticResource DangerButtonStyle}" Padding="6,2" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Button Grid.Row="3" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CloseBtn}"
+                            Command="{Binding CloseCategoryModalCommand}" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- CSV IMPORT MODAL -->
+        <Border Grid.RowSpan="3" Visibility="{Binding IsCsvModalOpen, Converter={StaticResource BoolToVis}}" Background="#99000000" Panel.ZIndex="40">
+            <Border Style="{StaticResource CardBorderStyle}" Width="680" MaxHeight="640" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCsvTitle}" FontSize="17" FontWeight="Bold" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCsvSubtitle}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdChooseCsvFile}" Command="{Binding ChooseCsvFileCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdDownloadTemplate}" Command="{Binding DownloadCsvTemplateCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                        </WrapPanel>
+
+                        <TextBlock Text="{Binding CsvSummaryLine}" Visibility="{Binding HasCsvPreview, Converter={StaticResource BoolToVis}}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8" />
+
+                        <DataGrid ItemsSource="{Binding CsvPreviewRows}" Visibility="{Binding HasCsvPreview, Converter={StaticResource BoolToVis}}" Style="{StaticResource AppDataGridStyle}" MaxHeight="190" Margin="0,0,0,12">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="45" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdNameFr}" Binding="{Binding NameFr}" Width="*" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUnitBarcode}" Binding="{Binding UnitBarcode}" Width="115" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdSellingPrice}" Binding="{Binding UnitSellingPriceCents, Converter={StaticResource DzdConv}}" Width="95" />
+                                <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding StockQuantity, Converter={StaticResource QtyConv}}" Width="65" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdDuplicatePolicy}" FontSize="12" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource AppComboBoxStyle}" SelectedValue="{Binding CsvDuplicateStrategy}" SelectedValuePath="Tag" Margin="0,0,0,8">
+                                <ComboBoxItem Tag="update" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdDuplicateUpdate}" />
+                                <ComboBoxItem Tag="skip" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdDuplicateSkip}" />
+                            </ComboBox>
+                            <CheckBox IsChecked="{Binding CsvUpdatePrices}" IsEnabled="{Binding CanEditPrice}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUpdatePricesExisting}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2" />
+                            <CheckBox IsChecked="{Binding CsvImportStock}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdImportStockQty}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2" />
+                            <CheckBox IsChecked="{Binding CsvClampNegative}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdClampNegativeStock}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2" />
+                            <CheckBox IsChecked="{Binding CsvAutoCreateCat}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdAutoCreateCategories}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2" />
+                        </StackPanel>
+
+                        <Border Visibility="{Binding HasCsvImportResult, Converter={StaticResource BoolToVis}}" Background="{DynamicResource SuccessBgBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                            <WrapPanel>
+                                <TextBlock Margin="0,0,14,0" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}">
+                                    <Run Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCreatedCount, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding CsvImportResult.Created, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Margin="0,0,14,0" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}">
+                                    <Run Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdUpdatedCount, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding CsvImportResult.Updated, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Margin="0,0,14,0" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdSkippedCount, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding CsvImportResult.Skipped, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdCategoriesCreatedCount, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding CsvImportResult.CategoriesCreated, Mode=OneWay}" />
+                                </TextBlock>
+                            </WrapPanel>
+                        </Border>
+
+                        <UniformGrid Columns="2">
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.CloseBtn}" Command="{Binding CloseCsvModalCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" />
+                            <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ProdStartImport}" Command="{Binding RunCsvImportCommand}" IsEnabled="{Binding HasCsvPreview}" Style="{StaticResource SuccessButtonStyle}" Margin="6,0,0,0" />
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

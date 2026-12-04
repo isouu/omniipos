@@ -1,0 +1,93 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.ExpensesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Add Expense -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpNewExpense}" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategory}" FontSize="12" Margin="0,0,0,4" />
+                <ComboBox Style="{StaticResource AppComboBoxStyle}" SelectedValue="{Binding Category}" SelectedValuePath="Tag" Margin="0,0,0,10">
+                    <ComboBoxItem Tag="rent" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[rent]}" />
+                    <ComboBoxItem Tag="electricity" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[electricity]}" />
+                    <ComboBoxItem Tag="water" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[water]}" />
+                    <ComboBoxItem Tag="transport" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[transport]}" />
+                    <ComboBoxItem Tag="maintenance" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[maintenance]}" />
+                    <ComboBoxItem Tag="salaries" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[salaries]}" />
+                    <ComboBoxItem Tag="supplier_payment" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[supplier_payment]}" />
+                    <ComboBoxItem Tag="other" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[other]}" />
+                </ComboBox>
+
+                <StackPanel Visibility="{Binding IsSupplierPayment, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpSelectSupplier}" FontSize="12" Margin="0,0,0,4" />
+                    <ComboBox Style="{StaticResource AppComboBoxStyle}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpAmount}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding AmountInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpDescription}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding ExpenseDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                <CheckBox IsChecked="{Binding DeductFromCash}" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpDeductCash}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,14" />
+
+                <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SaveBtn}" Command="{Binding CreateExpenseCommand}" Style="{StaticResource PrimaryButtonStyle}" Padding="14,10" />
+            </StackPanel>
+        </Border>
+
+        <!-- Right: List & Filter -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <WrapPanel Grid.Row="0" Margin="0,0,0,12" VerticalAlignment="Center">
+                    <ComboBox Style="{StaticResource AppComboBoxStyle}" Width="160" SelectedValue="{Binding FilterCategory}" SelectedValuePath="Tag" Margin="0,0,8,0">
+                        <ComboBoxItem Tag="all" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.All}" />
+                        <ComboBoxItem Tag="rent" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[rent]}" />
+                        <ComboBoxItem Tag="electricity" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[electricity]}" />
+                        <ComboBoxItem Tag="water" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[water]}" />
+                        <ComboBoxItem Tag="transport" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[transport]}" />
+                        <ComboBoxItem Tag="maintenance" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[maintenance]}" />
+                        <ComboBoxItem Tag="salaries" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[salaries]}" />
+                        <ComboBoxItem Tag="supplier_payment" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[supplier_payment]}" />
+                        <ComboBoxItem Tag="other" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategories[other]}" />
+                    </ComboBox>
+                    <TextBox Width="115" Style="{StaticResource AppTextBoxStyle}" Text="{Binding StartDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                    <TextBox Width="115" Style="{StaticResource AppTextBoxStyle}" Text="{Binding EndDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                    <Button Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashApplyRange}" Command="{Binding FilterCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                </WrapPanel>
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Expenses}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding ExpenseDate}" Width="100" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpCategory}" Binding="{Binding Category, Converter={StaticResource ExpCatConv}}" Width="140" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpDescription}" Binding="{Binding Description}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ExpAmount}" Binding="{Binding AmountCents, Converter={StaticResource DzdConv}}" Width="120" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.InvOperator}" Binding="{Binding UserName}" Width="125" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.DashTotalExpenses}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TotalExpensesCents, Converter={StaticResource DzdConv}}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Right" />
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

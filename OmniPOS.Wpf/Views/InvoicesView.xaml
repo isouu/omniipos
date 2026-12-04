@@ -1,0 +1,89 @@
+<UserControl x:Class="OmniPOS.Wpf.Views.InvoicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OmniPOS.Wpf.Localization"
+             FlowDirection="{Binding Source={x:Static loc:TranslationService.Instance}, Path=FlowDirection}">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="4*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Invoice List -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="↻" Command="{Binding RefreshCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="8,0,0,0" />
+                    <TextBox Style="{StaticResource AppTextBoxStyle}" Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.SearchPlaceholder}" />
+                </DockPanel>
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Sales}" SelectedItem="{Binding SelectedInvoice}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptInvoiceNo}" Binding="{Binding InvoiceNumber}" Width="150" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptCashier}" Binding="{Binding CashierNameSnapshot}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding TotalCents, Converter={StaticResource DzdConv}}" Width="120" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Date}" Binding="{Binding CreatedAt, Converter={StaticResource DateConv}}" Width="135" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Right: Selected Invoice Detail -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid Visibility="{Binding HasSelectedDetail, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptReprint}"
+                            Command="{Binding PrintSelectedCommand}" Visibility="{Binding CanReprint, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedInvoiceDetail.InvoiceNumber}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}">
+                            <Run Text="{Binding SelectedInvoiceDetail.CashierNameSnapshot, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding SelectedInvoiceDetail.CreatedAt, Converter={StaticResource DateConv}, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedInvoiceDetail.Items}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.PosProductCol}" Binding="{Binding ProductNameSnapshot}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Qty}" Binding="{Binding Qty, Converter={StaticResource QtyConv}}" Width="65" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Price}" Binding="{Binding UnitPriceCents, Converter={StaticResource DzdConv}}" Width="95" />
+                        <DataGridTextColumn Header="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" Binding="{Binding LineTotalCents, Converter={StaticResource DzdConv}}" Width="105" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Grid.Row="2" Background="{DynamicResource SurfaceTintBrush}" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                    <UniformGrid Columns="3">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.Total}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedInvoiceDetail.TotalCents, Converter={StaticResource DzdConv}}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource PrimaryBrush}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptReceived}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedInvoiceDetail.AmountReceivedCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" FontSize="14" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static loc:TranslationService.Instance}, Path=T.ReceiptChange}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SelectedInvoiceDetail.ChangeCents, Converter={StaticResource DzdConv}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource SuccessBrush}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
