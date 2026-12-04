@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Version = "1.0.0",
     [string]$DownloadBaseUrl = "https://updates.example.com/omnipos",
     [string]$ReleaseNotesFr = "Mise à jour OmniPOS Desktop",
@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RootDir = Resolve-Path (Join-Path $PSScriptRoot "..")
+$RootDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Csproj = Join-Path $RootDir "OmniPOS.Wpf\OmniPOS.Wpf.csproj"
 $TestCsproj = Join-Path $RootDir "OmniPOS.Tests\OmniPOS.Tests.csproj"
 $PublishDir = Join-Path $RootDir "OmniPOS.Wpf\bin\Release\net8.0-windows\win-x64\publish"
@@ -24,26 +24,36 @@ if (Test-Path $PublishDir) {
 
 if (-not $SkipTests) {
     Write-Host "[1/4] Running xUnit test suite..."
-    dotnet test $TestCsproj -c Release
-    if ($LASTEXITCODE -ne 0) { throw "dotnet test failed with exit code $LASTEXITCODE" }
+    & dotnet test $TestCsproj -c Release
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet test failed with exit code $LASTEXITCODE"
+    }
 } else {
     Write-Host "[1/4] Skipping unit tests (-SkipTests)."
 }
 
 Write-Host "[2/4] Publishing single-file self-contained win-x64 EXE (v$Version)..."
-dotnet publish $Csproj -c Release -r win-x64 --self-contained true `
-    -p:Version=$Version `
-    -p:AssemblyVersion="$Version.0" `
-    -p:FileVersion="$Version.0" `
-    -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true `
-    -p:IncludeAllContentForSelfExtract=true `
-    -p:EnableCompressionInSingleFile=true `
-    -p:PublishReadyToRun=true `
-    -p:DebugType=none `
-    -p:DebugSymbols=false `
-    -o $PublishDir
-if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+$PublishArgs = @(
+    "publish", $Csproj,
+    "-c", "Release",
+    "-r", "win-x64",
+    "--self-contained", "true",
+    "-p:Version=$Version",
+    "-p:AssemblyVersion=$Version.0",
+    "-p:FileVersion=$Version.0",
+    "-p:PublishSingleFile=true",
+    "-p:IncludeNativeLibrariesForSelfExtract=true",
+    "-p:IncludeAllContentForSelfExtract=true",
+    "-p:EnableCompressionInSingleFile=true",
+    "-p:PublishReadyToRun=true",
+    "-p:DebugType=none",
+    "-p:DebugSymbols=false",
+    "-o", $PublishDir
+)
+& dotnet @PublishArgs
+if ($LASTEXITCODE -ne 0) {
+    throw "dotnet publish failed with exit code $LASTEXITCODE"
+}
 
 # Remove any stray symbol/xml sidecar files so the release ZIP extracts strictly ONE OmniPOS.exe
 Get-ChildItem -Path $PublishDir -File | Where-Object { $_.Name -ne "OmniPOS.exe" } | Remove-Item -Force
@@ -59,7 +69,9 @@ Copy-Item -Path $SingleExeSource -Destination $PortableExeOut -Force
 
 $ZipName = "OmniPOS-win-x64-$Version.zip"
 $ZipPath = Join-Path $OutDir $ZipName
-if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+if (Test-Path $ZipPath) {
+    Remove-Item $ZipPath -Force
+}
 Write-Host "[3/4] Creating single-file portable ZIP package: $ZipName (contains only OmniPOS.exe)..."
 Compress-Archive -Path $SingleExeSource -DestinationPath $ZipPath -CompressionLevel Optimal
 
@@ -69,15 +81,20 @@ $PrimaryArtifactName = $PortableExeName
 
 $IsccCandidates = @(
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "${env:ProgramFiles}\Inno Setup 6\ISCC.exe",
-    (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
-) | Where-Object { $_ -and (Test-Path $_) }
-$Iscc = $IsccCandidates | Select-Object -First 1
+    "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+)
+$IsccFromPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+if ($IsccFromPath) {
+    $IsccCandidates += $IsccFromPath.Source
+}
+$Iscc = $IsccCandidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 
 if ($Iscc) {
     Write-Host "[3b/4] Building single-file Windows Setup installer via $Iscc..."
     & $Iscc "/DMyAppVersion=$Version" "/DPublishDir=$PublishDir" "/DOutputDir=$OutDir" $IssScript
-    if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) {
+        throw "ISCC.exe failed with exit code $LASTEXITCODE"
+    }
     $ExeName = "OmniPOS-Setup-win-x64-$Version.exe"
     $ExePath = Join-Path $OutDir $ExeName
     if (Test-Path $ExePath) {
@@ -94,19 +111,20 @@ $Sha256 = (Get-FileHash -Path $PrimaryArtifactPath -Algorithm SHA256).Hash.ToLow
 $ZipSha256 = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $PortableSha256 = (Get-FileHash -Path $PortableExeOut -Algorithm SHA256).Hash.ToLowerInvariant()
 
+$BaseUrlTrimmed = $DownloadBaseUrl.TrimEnd('/')
 $Manifest = [ordered]@{
-    version         = $Version
-    downloadUrl     = "$($DownloadBaseUrl.TrimEnd('/'))/$PrimaryArtifactName"
-    installerType   = $InstallerType
-    sha256          = $Sha256
-    portableExeUrl  = "$($DownloadBaseUrl.TrimEnd('/'))/$PortableExeName"
-    portableExeSha  = $PortableSha256
-    zipDownloadUrl  = "$($DownloadBaseUrl.TrimEnd('/'))/$ZipName"
-    zipSha256       = $ZipSha256
-    releaseNotesFr  = $ReleaseNotesFr
-    releaseNotesAr  = $ReleaseNotesAr
-    publishedAt     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    mandatory       = $false
+    version        = $Version
+    downloadUrl    = "$BaseUrlTrimmed/$PrimaryArtifactName"
+    installerType  = $InstallerType
+    sha256         = $Sha256
+    portableExeUrl = "$BaseUrlTrimmed/$PortableExeName"
+    portableExeSha = $PortableSha256
+    zipDownloadUrl = "$BaseUrlTrimmed/$ZipName"
+    zipSha256      = $ZipSha256
+    releaseNotesFr = $ReleaseNotesFr
+    releaseNotesAr = $ReleaseNotesAr
+    publishedAt    = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    mandatory      = $false
 }
 
 $ManifestPath = Join-Path $OutDir "update-manifest.json"

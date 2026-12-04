@@ -50,7 +50,24 @@ jobs:
           } else {
             $v = "1.0.0"
           }
-          echo "version=$v" >> $env:GITHUB_OUTPUT
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$v" -Encoding utf8
+
+      - name: Validate PowerShell script syntax and UTF-8 BOM
+        shell: powershell
+        run: |
+          $scriptPath = (Resolve-Path "scripts\publish-release.ps1").Path
+          $bytes = [System.IO.File]::ReadAllBytes($scriptPath)
+          if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
+            throw "scripts\publish-release.ps1 must be saved with UTF-8 BOM for Windows PowerShell compatibility."
+          }
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors)
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            throw "PowerShell parser reported $($errors.Count) error(s) in $scriptPath"
+          }
+          Write-Host "PowerShell AST Parser passed with 0 errors."
 
       - name: Test, publish single-file EXE, and build Setup installer
         shell: powershell
@@ -63,8 +80,9 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead("artifacts\release\OmniPOS-win-x64-${{ steps.ver.outputs.version }}.zip")
           try {
-            if ($zip.Entries.Count -ne 1 -or $zip.Entries[0].FullName -ne "OmniPOS.exe") {
-              throw "Expected ZIP to contain strictly one OmniPOS.exe entry, found: $($zip.Entries.FullName -join ', ')"
+            $names = @($zip.Entries | ForEach-Object { $_.FullName })
+            if ($names.Count -ne 1 -or $names[0] -ne "OmniPOS.exe") {
+              throw "Expected ZIP to contain strictly one OmniPOS.exe entry, found: $($names -join ', ')"
             }
           } finally {
             $zip.Dispose()
