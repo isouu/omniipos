@@ -49,7 +49,7 @@ public static class ExcelExportService
             });
         }
         AddSheet(wb, "Inventory",
-            new[] { t.PosProductCol, t.ProdCurrentStock, t.RetDamaged, t.ProdMinStock, t.ProdPurchasePrice, t.ProdSellingPrice, t.InvValuationCost, t.InvValuationRetail, t.ProdExpiryDate },
+            new[] { t.PosProductCol, t.ProdCurrentStock, t.RetDamaged, t.ProdMinStock, t.ProdPurchasePrice, t.ProdSellingPrice, t.InvValuationCost, t.InvValuationRetail, t.ProdExpirationDate },
             invRows);
 
         // 3. Purchases

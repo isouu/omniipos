@@ -184,15 +184,16 @@ public sealed class SettingsViewModel : ObservableObject
 
         try
         {
+            string manifestSource = UpdateManifestUrl?.Trim() ?? string.Empty;
             if (_main.CurrentUser != null)
             {
                 var current = _main.Service.GetSettings();
-                current.UpdateManifestUrl = UpdateManifestUrl?.Trim() ?? "";
+                current.UpdateManifestUrl = manifestSource;
                 _main.Service.UpdateSettings(_main.CurrentUser, current);
                 _main.RefreshSettings();
             }
 
-            var res = await UpdateService.CheckForUpdatesAsync(UpdateManifestUrl);
+            var res = await UpdateService.CheckForUpdatesAsync(manifestSource);
             if (res.UpdateAvailable && res.Manifest != null)
             {
                 _pendingManifest = res.Manifest;
