@@ -230,11 +230,12 @@ public sealed class ViewModelAndServicesTests : IDisposable
         Assert.Single(posVm.Cart);
 
         // Hold and resume queue
+        int beforeHeldCount = posVm.WaitingQueueCount;
         posVm.HoldLabelInput = "Client 1";
         posVm.HoldCurrentCartCommand.Execute(null);
         Assert.Empty(posVm.Cart);
-        Assert.Equal(1, posVm.WaitingQueueCount);
-        posVm.ResumeHeldCommand.Execute(posVm.HeldInvoices[0].Id);
+        Assert.Equal(beforeHeldCount + 1, posVm.WaitingQueueCount);
+        posVm.ResumeHeldCommand.Execute(posVm.HeldInvoices.Last().Id);
         Assert.Single(posVm.Cart);
 
         posVm.OpenCheckoutCommand.Execute(null);
